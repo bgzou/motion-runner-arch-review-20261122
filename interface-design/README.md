@@ -1,56 +1,46 @@
-# Collie MC ↔ 大脑 / 小脑导航 / 跟随：接口设计包
+# Collie MC ↔ 大脑 / 小脑导航 / 跟随：接口设计归档
 
-> **定位**：从“整个系统接口设计”收敛为 **MC 运控接口负责人**视角：只定义 MC 自有合同、对端义务、未定项。  
-> **不替** task_engine/follow/nav/brain 决定内部状态机、算法、任务仲裁。  
-> **复用现有仓库**，不新建仓库、不重传 V1.3。
+> **归档对象**：GPT Stage 1 v1/v2/v3 + MC 边界 + 补课讲义；当前主版本：MC 边界与讲义  
+> **参考输入**：`跟随&导航系统接口文档_v1.0.md`（23,649 bytes，501 行）  
+> **v3 审阅**：[REVIEW_INTERFACE_STAGE1_V3.md](REVIEW_INTERFACE_STAGE1_V3.md)（89/100，MC 适配 82）  
+> **MC 边界**：[00_MC_INTERFACE_BOUNDARY.md](00_MC_INTERFACE_BOUNDARY.md)（94/100）  
+> **补课讲义**：[00_PRIMER_FOR_NON_SOFTWARE.md](00_PRIMER_FOR_NON_SOFTWARE.md)（93/100）  
+> **本轮审阅**：[REVIEW_MC_BOUNDARY_AND_PRIMER.md](REVIEW_MC_BOUNDARY_AND_PRIMER.md)  
+> **你的学习路线**：[READING_GUIDE_FOR_MC_OWNER.md](READING_GUIDE_FOR_MC_OWNER.md)  
+> **内部 API 附录（正式）**：[APPENDIX_A_INTERNAL_API.md](APPENDIX_A_INTERNAL_API.md)  
+> **MC 所有权矩阵**：[MC_INTERFACE_OWNERSHIP_MATRIX.md](MC_INTERFACE_OWNERSHIP_MATRIX.md)
 
-## 先看哪个
+## 1. 文件
 
-### 想补课：先读这份 prompt，让 GPT 生成讲义
+```text
+source/00_INTERFACE_SCOPE_AND_MATRIX.md        GPT Stage 1 v1 原文
+source/00_INTERFACE_SCOPE_AND_MATRIX_v2.md     GPT Stage 1 v2 原文
+source/00_INTERFACE_SCOPE_AND_MATRIX_v3.md     GPT Stage 1 v3 原文
+source/APPENDIX_A_INTERNAL_API.md              正式内部算法 API 附录
+source/00_MC_INTERFACE_BOUNDARY.md             GPT MC 接口边界
+source/00_PRIMER_FOR_NON_SOFTWARE.md           GPT 非软件背景补课讲义
+source/跟随&导航系统接口文档_v1.0.md           参考输入（原样）
+source/PROMPT_FOR_GPT_INTERFACE_DESIGN.md      系统级任务书
+source/PROMPT_FOR_GPT_MC_INTERFACE.md         MC 接口负责人版任务书
+source/PROMPT_FOR_GPT_PRIMER.md               非软件背景补课讲义任务书
+source/PROMPT_FOR_GPT_MC_INTERFACE_STAGE1.md  下一步 MC 边界任务书
+REVIEW_INTERFACE_STAGE1.md                     v1 审阅意见（88/100）
+REVIEW_INTERFACE_STAGE1_V2.md                  v2 审阅意见（90/100）
+REVIEW_INTERFACE_STAGE1_V3.md                  v3 审阅意见（89/100，MC 适配 82）
+REVIEW_MC_BOUNDARY_AND_PRIMER.md               本轮边界/讲义审阅（94/93）
+READING_GUIDE_FOR_MC_OWNER.md                  你的审阅/学习路线
+APPENDIX_A_INTERNAL_API_OUTLINE.md             附录结构草案（v1）
+MC_INTERFACE_OWNERSHIP_MATRIX.md               MC-owned / peer-owned / platform-owned 矩阵
+MANIFEST.csv / SHA256SUMS.txt                  归档清单与校验
+```
 
-[PROMPT_FOR_GPT_PRIMER.md](PROMPT_FOR_GPT_PRIMER.md)
+## 2. 结论
 
-生成的文件名：`00_PRIMER_FOR_NON_SOFTWARE.md`。  
-给非软件背景读者：接口/Service/Topic/Message、外部接口 vs 内部 API、动作 vs 速度、五个状态、租约/看门狗、Twist/execute_speed_cmd、失败与安全。
+- **外部系统接口**：大脑只经 `task/request`；follow/nav 经 `set_input_source + locomotion/velocity` 驱动 MC；动作型走 `set_action/get_action`；状态各有唯一 owner。
+- **内部算法 API**：`ReID/GridMap/Twist/plan/follow/execute_speed_cmd` 只作附录；`execute_speed_cmd` **不是** MC 外部入口；10s 看门狗不能替代 MC 1000ms 源租期/15ms HAL watchdog；`mecanum` 不能写死。
+- **Stage 1 的问题**：GPT 自述 N 原文未读；IF-TS-14 物理绑定表缺失；附录 A 还没有正式写。
+- **下一步**：Stage 2 前补读 N 原文 + 写附录 A + 写 IF-TS-14 绑定表，然后写消息目录/状态机。
 
-### 想推进设计：用这份任务书
+## 3. 不能上机
 
-[PROMPT_FOR_GPT_MC_INTERFACE_STAGE1.md](PROMPT_FOR_GPT_MC_INTERFACE_STAGE1.md)
-
-只交 `00_MC_INTERFACE_BOUNDARY.md`：MC-owned / peer-owned / platform-owned / reference-only，不写字段、不替对端拍板。
-
-## 当前版本
-
-- Stage 1 v3（系统上下文）：[00_INTERFACE_SCOPE_AND_MATRIX_v3.md](00_INTERFACE_SCOPE_AND_MATRIX_v3.md)
-- Stage 1 v3 审阅（89/100，MC 适配 82）：[REVIEW_INTERFACE_STAGE1_V3.md](REVIEW_INTERFACE_STAGE1_V3.md)
-- 内部算法 API 附录：[APPENDIX_A_INTERNAL_API.md](APPENDIX_A_INTERNAL_API.md)
-- MC 所有权矩阵：[MC_INTERFACE_OWNERSHIP_MATRIX.md](MC_INTERFACE_OWNERSHIP_MATRIX.md)
-- 参考原文：[input/follow_nav_interface_v1.0.md](input/follow_nav_interface_v1.0.md)
-
-## 先看结论
-
-- N 原文已读：23,649 bytes / 501 行。
-- 内部 API 附录已交付：`execute_speed_cmd` 仅仿真/台架；产品走 `follow_local_path → Twist → VelocityPublisherAdapter → locomotion/velocity`。
-- v3 作为系统接口上下文可用；但它是“系统级”，不是“MC 自有合同”。
-- 下一份先写 `00_MC_INTERFACE_BOUNDARY.md`，暂不写 `01_MC_MESSAGE_CATALOG`。
-
-## MC 自有 / 对端必须谈
-
-| 类别 | 内容 |
-|---|---|
-| MC 自有 | `set_action/get_action`、`set_input_source/get_current_input_source`、`locomotion/velocity`、`mc/common/state`、输入源仲裁、唯一 HAL writer、本地保护 |
-| 对端谈 | task_id/token、取消、TaskState 映射、IF-TS-14 物理入口、follow/nav source/频率/坐标、RC 优先级、HMI 订阅 |
-| 不归 MC | TaskState/FollowState/NaviState 内部、任务仲裁、follow/nav 算法、平台 E_STOP、`execute_speed_cmd` |
-
-## 现有仓库输入
-
-- `architecture/architecture-design.md`
-- `architecture/task-engine-and-state-machine.md`
-- `architecture/security-module-architecture.md`
-- `v1.3/merged/Collie_MC_V1.3_Full_D0-D16_50Hz.md`
-- `v1.3/REVIEW_V1.3.md`
-- `v1.3/ADR-25_策略频率50Hz.md`
-
-## 不能上机
-
-P0、50Hz WCET、HAL watchdog、双足/Q2B 资产仍未闭环；文档评审不等于实机批准。
+P0、50Hz WCET、HAL watchdog、双足/Q2B 资产仍未闭环；本归档只评接口文档，不是功能安全或 HIL 结论。
